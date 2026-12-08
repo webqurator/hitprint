@@ -1,0 +1,8 @@
+{
+  "name": "hitprint-engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "hitprint render engine",
+  "scripts": { "check": "node scripts/check.cjs" },
+  "dependencies": { "ffmpeg-static": "5.2.0", "puppeteer": "25.1.0" }
+}

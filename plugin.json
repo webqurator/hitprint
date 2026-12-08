@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "hitprint",
+  "version": "1.1.3",
+  "description": "영상의 짜임을 참고해 새 쇼츠를 만들고, 내 영상에 모션 자막을 입혀요.",
+  "author": { "name": "webqurator" },
+  "repository": "https://github.com/webqurator/hitprint",
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "onboardingSkill": "./skills/setup/SKILL.md",
+      "interface": {
+        "displayName": "히트프린트",
+        "shortDescription": "쇼츠 리메이크와 모션 자막 제작",
+        "longDescription": "참고 영상의 컷 길이와 전환을 분석해 새 대본, 그림, 목소리로 영상을 만들어요. 내 영상에 움직이는 자막을 입히고 채널 스타일을 저장할 수도 있어요.",
+        "developerName": "WebQurator",
+        "category": "Design",
+        "defaultPrompt": [
+          "히트프린트 설치 상태 확인해줘",
+          "히트프린트로 내 영상에 움직이는 자막 입혀줘",
+          "히트프린트로 내 채널 브랜드 만들어줘"
+        ]
+      }
+    }
+  }
+}

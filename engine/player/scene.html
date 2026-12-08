@@ -1,0 +1,40 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<!-- hitprint scene player: scene.html?s=<scene file URL> — opened by scripts/render.cjs to capture frames -->
+<link rel="stylesheet" href="lib/fonts_web.css"><link rel="stylesheet" href="lib/engine.css"><link rel="stylesheet" href="lib/stage.css">
+<script src="lib/pairing_fonts.js"></script>
+<script src="lib/plate.js"></script><script src="lib/caps.js"></script><script src="lib/kit.js"></script><script src="lib/kit_mods.js"></script>
+<script>document.write('<script src="' + new URLSearchParams(location.search).get('s') + '"><\/script>');</script>
+</head><body>
+<script>
+const S = window.SPEC; window.FPS = window.FPS || 30; window.NOEXIT = true;
+// 화면 크기: 기본 세로 1080×1920, 가로 영상 자막은 stage {w:1920,h:1080}. bg.type 'none' = 투명(영상 위에 얹을 자막)
+window.STAGE_W = (S.stage && S.stage.w) || 1080; window.STAGE_H = (S.stage && S.stage.h) || 1920;
+{ const clear = S.bg && S.bg.type === 'none', st = document.createElement('style'); st.textContent = `html,body{width:${window.STAGE_W}px;height:${window.STAGE_H}px${clear ? ';background:transparent' : ''}}`; document.head.appendChild(st); }
+// 폰트 페어링 연동: 장면 안에 '폰트 이름'(references/fonts.json의 이름)이 나오면 그 웹폰트를 불러옴
+(function () { const txt = JSON.stringify(S), css = [];
+  (window.PAIRING_FONTS || []).forEach(f => { if (txt.includes("'" + f.name + "'") || txt.includes("'" + f.family + "'")) css.push(f.css); });
+  window.__sheets = []; css.forEach(c => { const st = document.createElement('style'); if (/@import/.test(c)) window.__sheets.push(new Promise(r => { st.onload = st.onerror = r; setTimeout(r, 10000); })); st.textContent = c; document.head.appendChild(st); }); })();   // 구글 폰트(@import)는 글꼴 목록이 늦게 와서, 다 올 때까지 기다린 뒤 자리 잡기(10/31 Unbounded가 0.84초에 도착 → 0.52초에 대체 글꼴 폭으로 가운데를 잡아 화면 밖으로 밀림)   // 폰트마다 <style> 따로(10/31): 한 덩어리로 넣으면 @font-face 뒤에 온 구글 폰트 @import가 무시돼 영문 폰트가 대체 글꼴로 나왔음
+// 목록에 없는 웹폰트: 장면 파일의 fontCss(@font-face 문자열 배열)를 그대로 붙임(눈누 웹폰트 코드 등)
+if (S.fontCss && S.fontCss.length) { const st = document.createElement('style'); st.textContent = S.fontCss.join('\n'); document.head.appendChild(st); }
+window.FONTS = Object.assign({}, S.fonts || {}); window.CARDS = S.cards || [];
+window.SAFE = S.safe || null;   // 인스타 릴스 세이프존(subs.cjs가 9:16이면 기본으로 넣음)
+S.pairCss = S.pairCss || ['', ''];
+// 폰트 짝 표시: pair 이름이 폰트 목록(fonts.json)에 있으면 그 폰트로 그림
+(S.pair || []).forEach((n, i) => { const f = (window.PAIRING_FONTS || []).find(x => x.name === n); if (f) { S.pairCss[i] = `font-family:'${f.family}'`; if (!document.getElementById('pf' + i)) { const st = document.createElement('style'); st.id = 'pf' + i; st.textContent = f.css; document.head.appendChild(st); } } });
+PLATE.mount(S); SKIT.mount(S); CAPS.mount(S);
+// 장면 중간에 처음 나오는 글자의 폰트까지 미리 불러옴(늦게 나오는 큰 웹폰트가 안 보이던 것 방지)
+const PRELOAD = Promise.all(window.__sheets || []).then(() => { const txt = JSON.stringify(S), out = new Set(), sample = txt.replace(/[\x00-\x2f\x3a-\x40\x5b-\x60\x7b-\x7f]/g, '').slice(0, 4000) + 'Aa1';
+  for (const m of txt.matchAll(/((?:italic\s+)?(?:\d{3}\s+)?)\d+(?:\.\d+)?px(?:\/[\d.]+)?\s+'([^']+)'/g)) out.add(`${m[1] || ''}40px '${m[2]}'`);
+  Object.values(window.FONTS).concat(S.pairCss || []).forEach(css => { const f = /font-family:\s*'([^']+)'/.exec(css || ''), w = /font-weight:\s*(\d+)/.exec(css || ''); if (f) out.add(`${w ? w[1] + ' ' : ''}40px '${f[1]}'`); });
+  ['400', '500', '600'].forEach(w => out.add(`${w} 40px 'Paper'`));
+  return Promise.all([...out].map(f => document.fonts.load(f, sample).catch(() => null))); });
+window.__fontsReady = PRELOAD;   // 엔진(engine.js)보다 먼저 만들어 둠: 엔진이 자리(가운데 맞춤) 잡기 전에 이걸 기다림(대체 글꼴 폭으로 가운데를 잡지 않게)
+</script>
+<script src="lib/engine.js"></script>
+<script>
+const ES = window.seek;
+window.seek = t => { ES(t); SKIT.seek(t); PLATE.seek(t); CAPS.seek(t);
+  if (S.textRot) { const R = S.textRot; document.querySelectorAll('body > .mask').forEach(m => { m.style.transformOrigin = `${(R.ox - parseFloat(m.style.left)).toFixed(1)}px ${(R.oy - parseFloat(m.style.top)).toFixed(1)}px`; m.style.transform = `rotate(${R.deg}deg)`; }); } };
+window.__dur = S.dur;
+PRELOAD.then(() => document.fonts.ready).then(() => new Promise(r => setTimeout(r, 400))).then(() => { SKIT.init(); SKIT.seek(0); window.__kit = true; });
+</script></body></html>

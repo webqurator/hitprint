@@ -1,0 +1,6 @@
+{ "size": [1080, 1920], "cuts": [
+  { "i": 1, "start": 0, "end": 3.2, "transition": { "kind": "cut" }, "caption_style": { "y": 1500, "line_px": 52 } },
+  { "i": 2, "start": 3.2, "end": 6.8, "transition": { "kind": "slide", "ms": 500 } },
+  { "i": 3, "start": 6.8, "end": 10.4, "transition": { "kind": "dissolve", "ms": 600 } },
+  { "i": 4, "start": 10.4, "end": 14.0, "transition": { "kind": "slide", "ms": 500 } }
+] }

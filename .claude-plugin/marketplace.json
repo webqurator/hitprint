@@ -1,0 +1,5 @@
+{
+  "name": "hitprint",
+  "owner": { "name": "webqurator" },
+  "plugins": [ { "name": "hitprint", "source": "./", "description": "히트프린트 — 터진 쇼츠의 흥행 공식만 복사, 내용은 100% 새로" } ]
+}

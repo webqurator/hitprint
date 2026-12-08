@@ -1,0 +1,11 @@
+{
+ "_note": "ZONOS3 voice presets. speaker = Korean default voice (F=Seoyeon, M=Minjun), controls = voice steering (GET /v2/controls). Identity controls (age, texture) need speaker_mode=embedding.",
+ "차분한 여자":   { "speaker": "F", "controls": { "emotions.serene": 1.0, "mood.tempo": -0.5 }, "fit": "다큐·감성" },
+ "밝은 여자":     { "speaker": "F", "controls": { "emotions.happy": 1.0, "mood.arousal": 0.8 }, "fit": "예능·정보" },
+ "기본 여자":     { "speaker": "F", "controls": null, "fit": "정보" },
+ "어린 여자":     { "speaker": "F", "embedding": true, "controls": { "identity.age": -1.0, "emotions.cute": 0.8 }, "fit": "예능·키즈" },
+ "기본 남자":     { "speaker": "M", "controls": null, "fit": "정보" },
+ "뉴스 앵커 남자": { "speaker": "M", "embedding": true, "controls": { "texture.authoritative": 1.0, "texture.deep": 0.8 }, "fit": "다큐·지식" },
+ "이야기꾼 남자":  { "speaker": "M", "controls": { "expressive.expressive": 1.0, "emotions.interested": 0.8 }, "fit": "썰·스토리" },
+ "할아버지":      { "speaker": "M", "embedding": true, "controls": { "identity.age": 1.2, "texture.husky": 0.6 }, "fit": "역사·옛날이야기" }
+}

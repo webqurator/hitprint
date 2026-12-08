@@ -1,0 +1,6 @@
+{ "scenes": [
+  { "spec": "../scenes/wordPush.js" },
+  { "spec": "../scenes/lineRise.js", "in": { "kind": "slide", "ms": 400 } },
+  { "spec": "../scenes/softIn.js", "in": { "kind": "blur", "ms": 600 } },
+  { "spec": "../scenes/deadline.js", "in": { "kind": "circle", "ms": 500 } }
+] }

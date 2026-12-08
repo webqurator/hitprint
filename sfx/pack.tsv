@@ -1,0 +1,21 @@
+name	bank_id	bundle	use
+띵	pro_notify/ding_2045	정보	정보 등장, 번호 칩
+딸깍	pro_click/soft	정보	블록 착지, 체크
+타자	typing_key/crisp	정보	글자 입력
+슉	whoosh_fast/crisp	공통	slide, push, wipe 전환
+휙	swish/bright	공통	빠른 자막 등장
+팝	pop/2	예능	말풍선 팝, 강조 등장
+뾰옹	pro_pop_in/round	예능	귀여운 등장
+쾅	impact/punch	예능	스탬프 쾅
+번쩍	glitch/hit	예능	flash, zoom 전환
+저음	pro_impact/deep	다큐	연도 착지, 제목
+바람	whoosh_big/gust	다큐	dissolve, dip 전환
+쿵	cut_hit/kick	다큐	장면 전환 강세
+반짝	shimmer/m2	감성	숨결, 빛 번짐
+잔잔	swipe/velvet	감성	blur, fade 전환
+톡	drip/plink	감성	한 글자씩 내려앉기
+찰칵	shutter/dslr	공통	사진, 액자 등장
+상승	riser/swell	공통	클라이맥스 직전
+하강	downlifter/air_fall	공통	마무리
+웃음_관객	openverse:freesound/138112	예능	ㅋㅋㅋ 자막
+웃음_아이	openverse:freesound/365632	예능	귀여운 웃음

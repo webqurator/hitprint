@@ -1,0 +1,97 @@
+{
+ "정보": {
+  "caption": {
+   "color": "#FFFFFF",
+   "fill": "rgba(0,0,0,.62)"
+  },
+  "emph": [
+   "컷 맞춤 강조"
+  ],
+  "transitions": [
+   "wipe",
+   "push",
+   "slide"
+  ],
+  "sfx": {
+   "cut": "슉",
+   "emph": "띵",
+   "start": "딸깍"
+  }
+ },
+ "예능": {
+  "caption": {
+   "color": "#FFFFFF",
+   "fill": "",
+   "scale": 1.9,
+   "stroke": "#111111",
+   "pop": true,
+   "accent": "#FFE14D",
+   "font": "검은고딕"
+  },
+  "emph": [
+   "스탬프 쾅",
+   "말풍선 팝"
+  ],
+  "transitions": [
+   "zoom",
+   "flash",
+   "slideup"
+  ],
+  "sfx": {
+   "cut": "휙",
+   "emph": "쾅",
+   "start": "뾰옹"
+  },
+  "looks": [
+   "불맛",
+   "방송 금빛",
+   "천사 날개",
+   "하트 뿅"
+  ],
+  "outro": {
+   "지식": "오늘의 상식 끝!",
+   "창작": "- 끝 -"
+  }
+ },
+ "다큐": {
+  "caption": {
+   "color": "#F4EBDD",
+   "fill": "rgba(20,14,8,.55)",
+   "font": "마루 부리"
+  },
+  "emph": [
+   "먹 번짐"
+  ],
+  "transitions": [
+   "dissolve",
+   "dip",
+   "fade"
+  ],
+  "sfx": {
+   "cut": "바람",
+   "emph": "저음",
+   "start": "쿵"
+  }
+ },
+ "감성": {
+  "caption": {
+   "color": "#FFFFFF",
+   "fill": ""
+  },
+  "emph": [
+   "숨결",
+   "한 글자씩 내려앉기"
+  ],
+  "transitions": [
+   "blur",
+   "fade",
+   "dissolve"
+  ],
+  "sfx": {
+   "cut": "잔잔",
+   "emph": "반짝",
+   "start": "톡"
+  },
+  "outro": ""
+ }
+}

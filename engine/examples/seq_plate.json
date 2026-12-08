@@ -1,0 +1,1 @@
+{ "scenes": [ { "spec": "plate_a.js" }, { "spec": "plate_b.js", "in": { "kind": "wipe", "ms": 500 } } ] }

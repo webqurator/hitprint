@@ -1,0 +1,6 @@
+
+
+body{position:relative;-webkit-font-smoothing:antialiased}
+.mask{position:absolute;overflow:hidden}
+.t{position:absolute;left:0;top:0;line-height:1;white-space:nowrap;will-change:transform,opacity;backface-visibility:hidden}
+.box{position:absolute;left:0;top:0;transform-origin:left center}

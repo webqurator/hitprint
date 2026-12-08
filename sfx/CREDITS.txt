@@ -1,0 +1,10 @@
+Sound effects in this folder
+
+1) Earshot bank (MIT License) — code-synthesized, no third-party recordings
+   https://github.com/Leonxlnx/earshot
+   Pre-rendered from the bank ids listed in pack.tsv.
+
+2) Openverse / Freesound, CC0 1.0 (public domain, no attribution required)
+   웃음_관객.m4a  "Small Crowd Laughing" by snakebarney  https://freesound.org/people/snakebarney/sounds/138112
+   웃음_아이.m4a  "Boy or Young Child Laughing" by OBXJohn https://freesound.org/people/OBXJohn/sounds/365632
+   Trimmed to 2.6 s, faded out and loudness-normalized.
