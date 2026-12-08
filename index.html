@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hitprint</title>
+<meta name="description" content="hitprint is a plugin for Claude Code and Codex that studies the cut rhythm of a short video and makes a new one with a new script, images, voice and motion captions, rendered on your own computer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<style>
+:root{
+  --paper:#EDEFF3; --ink:#16181D; --muted:#5B6170; --line:#CDD2DB;
+  --cobalt:#2337FF; --sticky:#FFE14D; --card:#FFFFFF;
+  --display:'Unbounded',system-ui,sans-serif;
+  --body:'Pretendard','Apple SD Gothic Neo',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--body);}
+a{color:var(--cobalt);text-underline-offset:.18em}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cobalt);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.01em;line-height:1.08;margin:0}
+h2{font-size:clamp(26px,3.4vw,38px);margin-bottom:12px}
+h3{font-size:18px;font-weight:500;line-height:1.3}
+p{margin:0 0 14px;max-width:62ch}
+.muted{color:var(--muted)}
+section{padding:88px 0;border-top:1px solid var(--line)}
+
+/* top bar */
+.top{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+.logo{font-family:var(--display);font-weight:800;font-size:20px;color:var(--ink);text-decoration:none}
+.top nav{display:flex;gap:22px;font-size:15px}
+.top nav a{color:var(--ink);text-decoration:none}
+.top nav a:hover{color:var(--cobalt)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-areas:'text fig' 'strip fig';column-gap:56px;align-items:start;padding:40px 0 72px}
+.hero-text{grid-area:text}.hero-fig{grid-area:fig;margin:0}.rhythm{grid-area:strip}
+.hero h1{font-size:clamp(38px,6vw,72px);margin-bottom:22px}
+.lede{font-size:20px;line-height:1.55;max-width:34ch;margin-bottom:28px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:22px}
+.btn{display:inline-block;font:600 16px/1 var(--body);padding:15px 20px;border-radius:999px;text-decoration:none;border:2px solid var(--ink)}
+.btn.primary{background:var(--ink);color:#fff}
+.btn.primary:hover{background:var(--cobalt);border-color:var(--cobalt)}
+.btn.ghost{color:var(--ink)}
+.btn.ghost:hover{border-color:var(--cobalt);color:var(--cobalt)}
+.facts{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px;color:var(--muted);padding:0;margin:0;list-style:none}
+
+/* phone frame */
+.phone{position:relative;background:var(--ink);border-radius:34px;padding:10px;box-shadow:0 30px 60px -30px rgba(22,24,29,.55)}
+.phone video{display:block;width:100%;aspect-ratio:9/16;border-radius:25px;background:#000;object-fit:cover}
+.sound{position:absolute;right:20px;bottom:20px;font:600 13px/1 var(--body);background:var(--sticky);color:var(--ink);border:0;border-radius:999px;padding:9px 12px;cursor:pointer}
+.cap{font-size:14px;color:var(--muted);margin-top:12px}
+
+/* cut rhythm strip (the one memorable thing) */
+.rhythm{margin-top:36px;min-width:0}
+.strip{display:flex;gap:4px;height:132px;margin:22px 0 10px}
+.cut{position:relative;flex-basis:0;border-radius:10px;overflow:hidden;background:var(--card);border:0;padding:0;cursor:pointer;
+  outline:3px solid transparent;transition:outline-color .15s, transform .15s}
+.cut img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.35) brightness(.9);transition:filter .2s}
+.cut span{position:absolute;left:8px;bottom:8px;font:600 12px/1 var(--body);background:rgba(22,24,29,.78);color:#fff;padding:5px 7px;border-radius:6px}
+.cut.on{outline-color:var(--cobalt);transform:translateY(-4px)}
+.cut.on img{filter:none}
+.cut:focus-visible{outline-color:var(--cobalt)}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.playhead{height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.playhead i{display:block;height:100%;width:0;background:var(--cobalt)}
+
+/* steps (real sequence) */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:36px;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;border-top:3px solid var(--ink);padding-top:16px}
+.steps li::before{content:counter(s);display:block;font:800 30px/1 var(--display);color:var(--cobalt);margin-bottom:12px}
+.steps p{font-size:16px}
+
+/* showcase */
+.show{display:grid;grid-template-columns:260px minmax(0,1fr);gap:48px;align-items:start;margin-top:32px}
+.catalog img{width:100%;height:auto;border-radius:14px;display:block;border:1px solid var(--line)}
+
+/* asks */
+.asks{width:100%;border-collapse:collapse;margin-top:26px;font-size:16px}
+.asks th,.asks td{text-align:left;padding:14px 12px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.asks th{font-weight:600;width:28%}
+.asks td q{quotes:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:2px 8px;white-space:nowrap}
+
+/* install */
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:28px}
+.term{background:var(--ink);color:#E8EAF0;border-radius:14px;padding:18px 18px 14px;position:relative}
+.term h3{color:#fff;font-size:15px;margin-bottom:12px}
+.term pre{margin:0;font:14px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-all}
+.copy{position:absolute;top:14px;right:14px;font:600 12px/1 var(--body);background:var(--sticky);color:var(--ink);border:0;border-radius:999px;padding:7px 10px;cursor:pointer}
+.needs{margin-top:24px;padding-left:20px}
+.needs li{margin-bottom:6px;max-width:70ch}
+
+/* releases (real timeline) */
+.rel{list-style:none;padding:0;margin:30px 0 0;border-left:3px solid var(--ink)}
+.rel li{position:relative;padding:0 0 30px 28px}
+.rel li::before{content:"";position:absolute;left:-9px;top:6px;width:15px;height:15px;border-radius:50%;background:var(--paper);border:3px solid var(--ink)}
+.rel li:first-child::before{background:var(--sticky)}
+.rel h3{font-size:20px;font-weight:800}
+.rel time{font-size:14px;color:var(--muted);display:block;margin:4px 0 8px}
+.rel ul{margin:0;padding-left:18px}
+.rel ul li{padding:0;margin-bottom:4px}
+.rel ul li::before{display:none}
+
+footer{border-top:1px solid var(--line);padding:36px 0 56px;font-size:15px;color:var(--muted)}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr;grid-template-areas:'text' 'fig' 'strip';row-gap:36px}
+  .rhythm{margin-top:0}
+  .hero .phone{max-width:300px}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .show{grid-template-columns:1fr}
+  .show .phone{max-width:260px}
+  .cols{grid-template-columns:1fr}
+  .asks td q{white-space:normal}
+}
+@media (max-width:520px){
+  .wrap{padding:0 16px}
+  .top nav{gap:14px}
+  .top nav a.hide-sm{display:none}
+  section{padding:64px 0}
+  .strip{height:96px}
+  .cut span{font-size:11px;left:5px;bottom:5px}
+  .cut.short span{display:none}
+  .steps{grid-template-columns:1fr}
+  .asks th{width:auto;display:block;border:0;padding-bottom:0}
+  .asks td{display:block}
+}
+@media (prefers-reduced-motion:reduce){ .cut,.cut img{transition:none} .cut.on{transform:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="logo" href="#">hitprint</a>
+    <nav aria-label="Page">
+      <a class="hide-sm" href="#how">How it works</a>
+      <a class="hide-sm" href="#install">Install</a>
+      <a href="#releases">Releases</a>
+      <a href="https://github.com/webqurator/hitprint">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div class="hero-text">
+        <h1>Learn the rhythm of a hit short. Make a new one.</h1>
+        <p class="lede">hitprint is a plugin for Claude Code and Codex. Give it a link to a short that worked, and it studies how the video is cut, then writes a new script and makes new images, a new voice and motion captions to match. Everything renders on your own computer.</p>
+        <div class="actions">
+          <a class="btn primary" href="#install">Install hitprint</a>
+          <a class="btn ghost" href="https://github.com/webqurator/hitprint">View the code on GitHub</a>
+        </div>
+        <ul class="facts">
+          <li>Free and open to try</li>
+          <li>Mac and Windows</li>
+          <li>Claude Code, Codex, ChatGPT desktop</li>
+        </ul>
+      </div>
+
+        <div class="rhythm" id="rhythm">
+          <h3>The cut rhythm of this demo</h3>
+          <p class="muted">Six cuts in 18 seconds. Select a cut to jump to it.</p>
+          <div class="strip" role="group" aria-label="Cuts in the demo video">
+            <button class="cut" style="flex-grow:3.2" data-t="0"><img src="media/cut1.jpg" alt="Villagers eating shaved ice in summer"><span>3.2 s</span></button>
+            <button class="cut" style="flex-grow:3.6" data-t="3.2"><img src="media/cut2.jpg" alt="The entrance of a stone ice house"><span>3.6 s</span></button>
+            <button class="cut" style="flex-grow:3.6" data-t="6.8"><img src="media/cut3.jpg" alt="Workers cutting ice on a frozen river"><span>3.6 s</span></button>
+            <button class="cut" style="flex-grow:3.6" data-t="10.4"><img src="media/cut4.jpg" alt="Vent holes in the ice house roof"><span>3.6 s</span></button>
+            <button class="cut" style="flex-grow:3.2" data-t="14.0"><img src="media/cut5.jpg" alt="Ice stacked in straw inside the ice house"><span>3.2 s</span></button>
+            <button class="cut short" style="flex-grow:1.06" data-t="17.2"><img src="media/cut6.jpg" alt="A family eating ice in summer"><span>1 s</span></button>
+          </div>
+          <div class="playhead" aria-hidden="true"><i id="ph"></i></div>
+          <div class="ticks" aria-hidden="true"><span>0 s</span><span>18 s</span></div>
+      </div>
+
+      <figure class="hero-fig">
+        <div class="phone">
+          <video id="demo" src="media/demo.mp4" poster="media/demo.jpg" muted loop playsinline preload="metadata" aria-label="Demo: an 18-second history short made with hitprint"></video>
+          <button class="sound" id="sound" aria-pressed="false">Sound on</button>
+        </div>
+        <figcaption class="cap">Made with hitprint: a Korean history short about the stone ice houses of Joseon. Script, images, voice and captions were all generated new.</figcaption>
+      </figure>
+    </div>
+
+    <section id="how" aria-labelledby="how-h">
+      <h2 id="how-h">How it works</h2>
+      <p class="muted">You talk to it in plain language inside Claude Code or Codex. hitprint does the rest in four steps.</p>
+      <ol class="steps">
+        <li><h3>Read the reference</h3><p>It downloads the short you link and measures its structure: length, cut timing, where captions sit and where transitions fall.</p></li>
+        <li><h3>Write a new script</h3><p>It proposes two or three concepts with an estimated image cost and time, then writes a new script on your topic. Facts in knowledge videos get a check step.</p></li>
+        <li><h3>Make new material</h3><p>New images come from your image provider, the voice is generated locally, and captions use hitprint's own motion effects.</p></li>
+        <li><h3>Render and check</h3><p>The video renders on your computer, then a check card confirms size, length and loudness. Nothing from the original video ends up in the result.</p></li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="show-h">
+      <h2 id="show-h">Motion captions and clips</h2>
+      <p class="muted">The same engine adds animated captions to your own footage and makes short motion clips for intros and titles. It ships with 42 scene effects, 30 broadcast-style caption looks and 12 signature effects.</p>
+      <div class="show">
+        <figure style="margin:0">
+          <div class="phone">
+            <video id="reel" src="media/motion.mp4" poster="media/motion.jpg" muted loop playsinline preload="none" aria-label="A 42-second reel of hitprint scene effects"></video>
+          </div>
+          <figcaption class="cap">14 of the scene effects, rendered by the engine with no external services.</figcaption>
+        </figure>
+        <figure class="catalog" style="margin:0">
+          <img src="media/catalog.jpg" alt="Grid of all 42 scene effects with their names" loading="lazy" width="1260" height="2214">
+          <figcaption class="cap">The full scene effect catalog. Effect names are in Korean, the language most hitprint users make videos in.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section aria-labelledby="ask-h">
+      <h2 id="ask-h">What you can ask for</h2>
+      <p class="muted">There are no commands to learn. These are the kinds of requests hitprint understands.</p>
+      <table class="asks">
+        <tbody>
+          <tr><th scope="row">Remake</th><td><q>Make one like this video &lt;link&gt;</q></td></tr>
+          <tr><th scope="row">Edit my footage</th><td><q>Edit my video like this one &lt;link&gt; &lt;my file&gt;</q> cuts your own recording in the reference's style and adds captions.</td></tr>
+          <tr><th scope="row">Captions</th><td><q>Add captions to my video</q> or <q>Variety-show style captions</q></td></tr>
+          <tr><th scope="row">Motion clips</th><td><q>Make an intro clip</q> or <q>Animate this phrase</q></td></tr>
+          <tr><th scope="row">Revisions</th><td><q>Redo image 3</q>, <q>Change the voice</q> or <q>Make it flashier</q></td></tr>
+          <tr><th scope="row">Cut silences</th><td><q>Cut the pauses</q> removes dead air from talking videos.</td></tr>
+          <tr><th scope="row">Feedback page</th><td><q>Open the feedback page</q> lets you pause the video, circle a spot and write one line.</td></tr>
+          <tr><th scope="row">Channel brand</th><td><q>Make a brand</q> saves fonts, colors, voice and watermark for every video after.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="install" aria-labelledby="install-h">
+      <h2 id="install-h">Install</h2>
+      <p class="muted">The repository is public, so no invite or GitHub sign-in is needed.</p>
+      <div class="cols">
+        <div class="term">
+          <h3>Claude Code</h3>
+          <button class="copy" data-copy="cc">Copy</button>
+<pre id="cc">/plugin marketplace add webqurator/hitprint
+/plugin install hitprint@hitprint</pre>
+        </div>
+        <div class="term">
+          <h3>Codex and ChatGPT desktop</h3>
+          <button class="copy" data-copy="cx">Copy</button>
+<pre id="cx">codex plugin marketplace add webqurator/hitprint
+codex plugin add hitprint@hitprint</pre>
+        </div>
+      </div>
+      <p style="margin-top:22px">Then start a new session and say <strong>“Check that hitprint is ready and install anything missing.”</strong> It sets up the renderer, the video breakdown tool and the local voice for you.</p>
+      <ul class="needs muted">
+        <li>Node.js 22.12 or later, git and yt-dlp</li>
+        <li>About 10 GB of free disk space</li>
+        <li>An image provider for remakes: a Higgsfield subscription or Kie credits, billed by that service</li>
+        <li>Step-by-step guide for first-time setup: <a href="https://github.com/webqurator/hitprint/blob/main/INSTALL.md">INSTALL.md</a> (Korean)</li>
+      </ul>
+    </section>
+
+    <section id="releases" aria-labelledby="rel-h">
+      <h2 id="rel-h">Releases</h2>
+      <ol class="rel">
+        <li>
+          <h3>1.1.3</h3><time datetime="2026-12-08">December 8, 2026</time>
+          <ul><li>First public release. English README, install without an invite, and a free-use license.</li></ul>
+        </li>
+        <li>
+          <h3>1.1</h3><time datetime="2026-11-21">November 21, 2026</time>
+          <ul>
+            <li>Edit your own footage in the style of a reference video</li>
+            <li>Feedback page: pause, circle a spot, write one line</li>
+            <li>Live progress board that shows each step and image as it is made</li>
+            <li>Automatic silence trimming for talking videos</li>
+            <li>Concepts and an image cost estimate before anything is generated</li>
+            <li>Check card for size, length and loudness after rendering</li>
+          </ul>
+        </li>
+        <li>
+          <h3>1.0</h3><time datetime="2026-11-18">November 18, 2026</time>
+          <ul>
+            <li>Remake from a link: new script, images, voice and captions</li>
+            <li>Motion captions on your own videos and motion clips for intros</li>
+            <li>Revisions by plain request</li>
+            <li>Channel brand kit applied to every video</li>
+            <li>One render engine for Mac and Windows: HTML scenes, headless Chrome and ffmpeg</li>
+          </ul>
+        </li>
+      </ol>
+      <p><a href="https://github.com/webqurator/hitprint/releases">All releases on GitHub</a></p>
+    </section>
+  </main>
+
+  <footer>
+    hitprint is free to use under its <a href="https://github.com/webqurator/hitprint/blob/main/LICENSE.md">license</a>. Videos you make with it are yours. Questions go to <a href="https://github.com/webqurator/hitprint/issues">GitHub issues</a>. Made by WebQurator.
+  </footer>
+</div>
+
+<script>
+(() => {
+  const v = document.getElementById('demo'), cuts = [...document.querySelectorAll('.cut')], ph = document.getElementById('ph');
+  const starts = cuts.map(c => +c.dataset.t);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function mark() {
+    const t = v.currentTime; let k = 0;
+    starts.forEach((s, i) => { if (t >= s) k = i; });
+    cuts.forEach((c, i) => c.classList.toggle('on', i === k));
+    if (v.duration) ph.style.width = (100 * t / v.duration).toFixed(2) + '%';
+  }
+  v.addEventListener('timeupdate', mark);
+  cuts.forEach(c => c.addEventListener('click', () => { v.currentTime = +c.dataset.t; mark(); v.play().catch(() => {}); }));
+  const snd = document.getElementById('sound');
+  snd.addEventListener('click', () => { v.muted = !v.muted; snd.textContent = v.muted ? 'Sound on' : 'Sound off'; snd.setAttribute('aria-pressed', String(!v.muted)); if (!v.muted) v.play().catch(() => {}); });
+  // Play videos only while visible; skip autoplay for reduced motion.
+  if (!still && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause()), { threshold: .35 });
+    io.observe(v); io.observe(document.getElementById('reel'));
+  } else { v.controls = true; document.getElementById('reel').controls = true; }
+  document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent); b.textContent = 'Copied'; }
+    catch { b.textContent = 'Select and copy'; }
+    setTimeout(() => b.textContent = 'Copy', 1800);
+  }));
+  mark();
+})();
+</script>
+</body>
+</html>
